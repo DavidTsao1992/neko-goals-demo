@@ -1,0 +1,21 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shell scripts run and say hello
+        run: |
+          shopt -s nullglob
+          for f in *.sh; do
+            echo "== $f"
+            out="$(bash "$f")"
+            echo "$out"
+            [ "$out" = "hello" ] || { echo "::error file=$f::expected 'hello', got '$out'"; exit 1; }
+          done
